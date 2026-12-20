@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小六壬 掐指占卜法</title>
+    <style>
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #f7f3e8;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #8b3a3a;
+        }
+        .control-panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #8b3a3a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #a54646;
+        }
+        /* 手掌指節視覺化 */
+        .hand-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .finger-node {
+            background: #e0d8c3;
+            padding: 15px 5px;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .finger-node h3 { margin: 0 0 5px 0; font-size: 18px; }
+        .finger-node p { margin: 0; font-size: 12px; color: #666; }
+        .finger-node.active-good {
+            background: #d4edda;
+            border-color: #28a745;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(40,167,69,0.2);
+        }
+        .finger-node.active-bad {
+            background: #f8d7da;
+            border-color: #dc3545;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(220,53,69,0.2);
+        }
+        /* 結果面板 */
+        .result-panel {
+            display: none;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .result-panel.show { display: block; }
+        .result-name { font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .result-type { font-size: 18px; padding: 5px 15px; border-radius: 20px; color: white; display: inline-block; margin-bottom: 15px;}
+        .type-good { background-color: #28a745; }
+        .type-bad { background-color: #dc3545; }
+        .result-desc { font-size: 16px; line-height: 1.5; color: #444; margin-bottom: 15px; }
+        .formula-text { font-size: 14px; color: #888; border-top: 1px dashed #ccc; padding-top: 15px;}
+    </style>
+</head>
+<body>
+
+    <h1>小六壬 掐指占卜</h1>
+
+    <div class="control-panel">
+        <div class="input-group">
+            <label for="month">農曆月份</label>
+            <select id="month">
+                <option value="1">正月 (1月)</option> <option value="2">二月</option>
+                <option value="3">三月</option> <option value="4" selected>四月</option>
+                <option value="5">五月</option> <option value="6">六月</option>
+                <option value="7">七月</option> <option value="8">八月</option>
+                <option value="9">九月</option> <option value="10">十月</option>
+                <option value="11">十一月</option> <option value="12">十二月</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="day">農曆日期 (1~30)</label>
+            <input type="number" id="day" min="1" max="30" value="11">
+        </div>
+        <div class="input-group">
+            <label for="time">時辰</label>
+            <select id="time">
+                <option value="1">子時 (23:00~01:00)</option> <option value="2">丑時 (01:00~03:00)</option>
+                <option value="3">寅時 (03:00~05:00)</option> <option value="4">卯時 (05:00~07:00)</option>
+                <option value="5">辰時 (07:00~09:00)</option> <option value="6">巳時 (09:00~11:00)</option>
+                <option value="7">午時 (11:00~13:00)</option> <option value="8">未時 (13:00~15:00)</option>
+                <option value="9" selected>申時 (15:00~17:00)</option> <option value="10">酉時 (17:00~19:00)</option>
+                <option value="11">戌時 (19:00~21:00)</option> <option value="12">亥時 (21:00~23:00)</option>
+            </select>
+        </div>
+        <button onclick="calculateDivination()">開始掐指一算</button>
+    </div>
+
+    <div class="hand-grid">
+        <div class="finger-node" id="node-1"><h3>留連</h3><p>食指指尖</p></div>
+        <div class="finger-node" id="node-2"><h3>速喜</h3><p>中指指尖</p></div>
+        <div class="finger-node" id="node-3"><h3>赤口</h3><p>無名指指尖</p></div>
+        <div class="finger-node" id="node-0"><h3>大安</h3><p>食指根部</p></div>
+        <div class="finger-node" id="node-5"><h3>空亡</h3><p>中指根部</p></div>
+        <div class="finger-node" id="node-4"><h3>小吉</h3><p>無名指根部</p></div>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+        <div class="result-name" id="resName"></div>
+        <div class="result-type" id="resType"></div>
+        <div class="result-desc" id="resDesc"></div>
+        <div class="formula-text" id="resFormula"></div>
+    </div>
+
+    <script>
+        const hexagrams = [
+            { id: 0, name: '大安', type: '吉', desc: '【大安】象徵靜止、安定、心安、吉祥。<br>大凡行事穩妥、心境平和，適宜待定、規劃，婚姻安定，失物可尋。' },
+            { id: 1, name: '留連', type: '凶', desc: '【留連】象徵晦暗不明、拖延、糾纏。<br>事情進展緩慢，容易被瑣事絆住，婚姻糾葛，此時不宜急於行動。' },
+            { id: 2, name: '速喜', type: '吉', desc: '【速喜】象徵快速、喜慶、時機已到。<br>主好運快速到來，事情即將成功，有喜事臨門，適合速戰速決。' },
+            { id: 3, name: '赤口', type: '凶', desc: '【赤口】象徵驚恐、兇險、口舌是非。<br>主容易有爭執、官司、意外或驚嚇，辦事不順，婚姻多衝突。' },
+            { id: 4, name: '小吉', type: '吉', desc: '【小吉】象徵家、回歸、好運即將到來。<br>主貴人相助、喜訊傳來，婚姻成就，失物不出門（還在身邊）。' },
+            { id: 5, name: '空亡', type: '凶', desc: '【空亡】象徵憂慮、不吉、無結果。<br>主失物難找，謀事難成，心情憂慮，此時應反思靜待，不可妄動。' }
+        ];
+
+        function calculateDivination() {
+            const m = parseInt(document.getElementById('month').value);
+            const d = parseInt(document.getElementById('day').value);
+            const t = parseInt(document.getElementById('time').value);
+
+            // 防呆檢查
+            if (isNaN(d) || d < 1 || d > 30) {
+                alert("農曆日期請輸入 1 到 30 之間的數字！");
+                return;
+            }
+
+            // 計算邏輯：(月 + 日 + 時 - 3) 除以 6 的餘數
+            let sum = m + d + t;
+            let index = (sum - 3) % 6;
+            if (index < 0) index += 6; // 確保為正數
+
+            const result = hexagrams[index];
+
+            // 重置所有亮燈
+            for(let i=0; i<6; i++) {
+                document.getElementById('node-'+i).className = 'finger-node';
+            }
+
+            // 點亮結果位置
+            const targetNode = document.getElementById('node-' + index);
+            if(result.type === '吉') {
+                targetNode.classList.add('active-good');
+            } else {
+                targetNode.classList.add('active-bad');
+            }
+
+            // 顯示結果面板
+            document.getElementById('resName').innerText = result.name;
+            const typeBadge = document.getElementById('resType');
+            typeBadge.innerText = result.type;
+            typeBadge.className = 'result-type ' + (result.type === '吉' ? 'type-good' : 'type-bad');
+            document.getElementById('resDesc').innerHTML = result.desc;
+            
+            // 顯示計算公式讓使用者了解
+            document.getElementById('resFormula').innerText = 
+                `推算邏輯：(月${m} + 日${d} + 時辰${t} - 3) ÷ 6 餘數為 ${index} = ${result.name}`;
+            
+            document.getElementById('resultPanel').classList.add('show');
+        }
+    </script>
+</body>
+</html>
